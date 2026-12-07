@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Quest 1-Hand Shooter</title>
+  <script src="https://aframe.io"></script>
+</head>
+<body>
+  <a-scene background="color: #050814">
+    <a-light type="ambient" color="#445588"></a-light>
+    <a-light type="point" position="0 4 -2" intensity="1.5" color="#00ffff"></a-light>
+
+    <a-plane position="0 0 0" rotation="-90 0 0" width="30" height="30" color="#0b132b" 
+             material="wireframe: true; emissive: #1c2541"></a-plane>
+
+    
+      <a-camera position="0 1.6 0">
+        <a-text id="scoreText" value="Score: 0" position="-0.4 0.45 -1.5" color="#00ffcc" width="2"></a-text>
+      </a-camera>
+      
+    
+
+    
+  </a-scene>
+
+  <script>
+    const container = document.querySelector('#targets-container');
+    const scoreText = document.querySelector('#scoreText');
+    const controller = document.querySelector('#controller');
+    let score = 0;
+
+    function pulseHaptic(intensity, duration) {
+      const tracked = controller.components['tracked-controls'];
+      if (tracked && tracked.controller && tracked.controller.hapticActuators && tracked.controller.hapticActuators[0]) {
+        tracked.controller.hapticActuators[0].pulse(intensity, duration);
+      }
+    }
+
+    function spawnTarget() {
+      const target = document.createElement('a-octahedron');
+      const x = (Math.random() - 0.5) * 6;
+      const y = 1 + Math.random() * 2.5;
+      const z = -15;
+
+      target.setAttribute('position', `${x} ${y} ${z}`);
+      target.setAttribute('radius', '0.45');
+      target.setAttribute('color', '#00f5d4');
+      target.setAttribute('class', 'target');
+      target.setAttribute('animation', 'property: rotation; to: 360 360 0; loop: true; dur: 3000; easing: linear');
+      target.setAttribute('animation__move', `property: position; to: ${x * 0.3} 1.4 1; dur: 6500; easing: linear`);
+
+      target.addEventListener('click', () => {
+        score += 10;
+        scoreText.setAttribute('value', `Score: ${score}`);
+        pulseHaptic(0.8, 80);
+        target.remove();
+      });
+
+      target.addEventListener('animationcomplete__move', () => {
+        if (target.parentNode) {
+          score = Math.max(0, score - 5);
+          scoreText.setAttribute('value', `Score: ${score}`);
+          target.remove();
+        }
+      });
+
+      container.appendChild(target);
+    }
+
+    setInterval(spawnTarget, 1800);
+  </script>
+</body>
+</html>
